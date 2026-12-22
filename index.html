@@ -1,95 +1,2206 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TagGuard — Privacy-First Lost-and-Found</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<div class="blob b1"></div><div class="blob b2"></div>
-<nav><span class="logo">TAG<b>GUARD</b></span><div><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#products">Products</a><a href="#market">Market</a><a href="#team">Team</a><a class="cta" href="#ask">The Ask</a></div></nav>
+gsap.registerPlugin(ScrollTrigger);
+gsap.from(".g",{y:50,opacity:0,duration:1,stagger:.15,ease:"power3.out"});
+gsap.from(".stage",{scale:.85,opacity:0,duration:1.2,delay:.3,ease:"back.out(1.4)"});
+gsap.utils.toArray(".chip").forEach((c,i)=>gsap.to(c,{y:i%2?14:-14,x:i%2?-8:8,duration:2.5+i,repeat:-1,yoyo:true,ease:"sine.inOut"}));
+gsap.to(".b1",{x:200,y:150,duration:12,repeat:-1,yoyo:true,ease:"sine.inOut"});
+gsap.to(".b2",{x:-200,y:-120,duration:14,repeat:-1,yoyo:true,ease:"sine.inOut"});
+gsap.utils.toArray(".r").forEach(e=>gsap.from(e,{y:60,opacity:0,duration:.9,ease:"power3.out",scrollTrigger:{trigger:e,start:"top 88%"}}));
+document.querySelectorAll(".cnt").forEach(el=>{const n=+el.dataset.n,o={v:0};ScrollTrigger.create({trigger:el,start:"top 90%",once:true,onEnter:()=>gsap.to(o,{v:n,duration:2,ease:"power2.out",onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString("en-IN")})})});
 
-<section id="hero"><div>
-<span class="tag g">Shark Tank AFGJI · Pitch</span>
-<h1 class="g">The battery-free, <em>privacy-first</em> lost-and-found network.</h1>
-<p class="sub g">Dual-tech NFC + QR smart tags that help strangers return your lost keys, helmets, bottles and bags in seconds — without ever revealing your phone number or home address.</p>
-<div class="g"><a class="btn" href="#how">See how it works</a><a class="btn o" href="#ask">Our ask</a></div></div>
-<div class="stage"><model-viewer id="mv" alt="TagGuard keychain" auto-rotate camera-controls interaction-prompt="none" shadow-intensity="1" exposure="1.1"></model-viewer>
-<span class="chip" style="top:8%;left:0">🔒 Number never shown</span><span class="chip" style="top:46%;right:0">📍 Live GPS pin</span><span class="chip" style="bottom:6%;left:8%">🔋 Zero battery</span></div></section>
+const w=document.getElementById("cbw"),m=document.getElementById("cbm"),inp=document.getElementById("cbi");
+const KB=[[/price|cost|₹|mrp|pack/,"Student Pack is ₹249 and the Commuter & Traveler Pro Pack is ₹499. The optional Pro plan is ₹99/year."],
+[/privacy|number|safe|mask/,"Your phone number is never shown. Finders share a GPS pin on WhatsApp or use masked calling."],
+[/battery|charge/,"No batteries! Passive NFC and laser-etched QR work for years."],
+[/app|download/,"No app needed for owners or finders — everything opens in the browser."],
+[/how|work|scan|tap/,"Activate once with your 6-digit PIN, then a finder taps or scans, shares a live GPS pin, and you connect privately."],
+[/airtag|jiotag|tracker|compet/,"AirTags cost ₹1,000–₹3,500 and need batteries. We’re about a tenth of the price and stick flat."],
+[/team|who|founder/,"We’re four students: Ayush Jha, Dharwik Singh, Ansh Kumar and Adwita."],
+[/market|tam|sam/,"We target India’s 350M+ urban commuters and students. Year 1–2 goal: 325,000+ packs."],
+[/product|sticker|keychain|luggage/,"We make Anti-Metal Smart Stickers, Epoxy NFC Keychains and Silicone Luggage Tags."],
+[/ask|invest|shark/,"Our ask is at the bottom of the page — scroll to “The Ask”."],
+[/hi|hello|hey/,"Hi! Ask me about pricing, privacy, how it works or our team."]];
+function add(t,c){const d=document.createElement("div");d.className="m "+c;d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight}
+function send(){const q=inp.value.trim();if(!q)return;add(q,"u");inp.value="";const l=q.toLowerCase();const h=KB.find(k=>k[0].test(l));setTimeout(()=>add(h?h[1]:"I can help with pricing, privacy, products, market or the team. Try one of those!","b"),400)}
+add("Hi! I’m the TagGuard assistant. Ask me anything simple.","b");
+document.getElementById("cbt").onclick=()=>w.classList.toggle("on");
+document.getElementById("cbs").onclick=send;
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
 
-<div class="mq"><div><span>🔑 Keys</span><span>🪖 Helmets</span><span>🍶 Bottles</span><span>🎒 Backpacks</span><span>💻 Laptops</span><span>🧳 Luggage</span><span>🧮 Calculators</span><span>🔑 Keys</span><span>🪖 Helmets</span><span>🍶 Bottles</span><span>🎒 Backpacks</span><span>💻 Laptops</span><span>🧳 Luggage</span><span>🧮 Calculators</span></div></div>
+/* 3D model: embedded base64 (model-data.js) -> blob, else load the .glb file next to index.html */
+(function(){
+  const mv=document.getElementById("mv");if(!mv)return;
+  if(window.GLB_B64){
+    const bin=atob(window.GLB_B64),a=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    mv.src=URL.createObjectURL(new Blob([a],{type:"model/gltf-binary"}));
+  }else{mv.src="TagGuard_Keychain.glb";}
+  mv.addEventListener("error",()=>{mv.outerHTML='<img class="fallback" src="assets/keychain.svg" alt="TagGuard keychain">'});
+})();
 
-<section id="problem"><span class="tag">The Problem</span><h2 class="r">Losing essentials is common. <em>Returning them is broken.</em></h2>
-<p class="big r"><span class="cnt" data-n="95">0</span>%<span class="est">Team estimate</span></p>
-<p class="sub r">of lost items are simply left behind in cabs, metros, cafés and classrooms — where an honest finder would return them, if only there were a safe, effortless way.</p>
-<div class="grid">
-<div class="card r"><span class="ic">🕵️</span><h3>The Privacy Dilemma</h3><p>A phone number or address on a sticker invites spam, scam calls and harassment — especially for students and women.</p></div>
-<div class="card r"><span class="ic">💸</span><h3>Expensive &amp; Bulky Trackers</h3><p>Bluetooth/GPS trackers cost ₹1,000–₹3,500, need batteries, and can’t stick flat on bottles, calculators or notebooks.</p></div>
-<div class="card r"><span class="ic">🤷</span><h3>High Friction for Finders</h3><p>A stranger holding an unmarked wallet or helmet has zero way to identify or reach the owner on the spot.</p></div></div></section>
+CODE FOR 3D MODEL:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TagGuard — 3D Rugged Silicone Luggage Tag Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-<section id="solution"><span class="tag">The Solution</span><h2 class="r">Smart dual-tech tags for <em>instant, private</em> recovery.</h2>
-<p class="sub r">Rugged zero-battery hardware plus an instant cloud relay — no app download for owner or finder.</p>
-<div class="grid">
-<div class="card r"><span class="ic">📲</span><h3>Dual-Scan NFC + QR</h3><p>A waterproof QR paired with an NTAG213 NFC chip — works with any iPhone or Android camera or tap.</p></div>
-<div class="card r"><span class="ic">🛡️</span><h3>100% Private Alerts</h3><p>Finders share a live GPS pin on WhatsApp or start a masked call/relay chat. Real numbers stay hidden.</p></div>
-<div class="card r"><span class="ic">🔋</span><h3>Zero Maintenance</h3><p>Passive NFC and laser-etched QR work for years — no charging, pairing or dead-battery anxiety.</p></div></div></section>
+  <!-- Import Map for Three.js ES Modules (r160) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 
-<section id="how"><span class="tag">How It Works</span><h2 class="r">From lost to found in <em>under 30 seconds.</em></h2>
-<div class="steps">
-<div class="step r"><div><h3>Activate once (Owner)</h3><p>Scan the tag, enter the 6-digit PIN on the card, link your WhatsApp number — 20 seconds.</p></div></div>
-<div class="step r"><div><h3>Tap or scan (Finder)</h3><p>NFC tap or QR scan opens a lightweight webpage in the browser. No app needed.</p></div></div>
-<div class="step r"><div><h3>Share live GPS pin</h3><p>One tap on “Share Location” sends an exact Google Maps pin to the owner’s WhatsApp.</p></div></div>
-<div class="step r"><div><h3>Connect privately</h3><p>“Lost Mode” shows custom instructions (e.g. “₹500 Reward — Hand to Metro Security”) and masked calling coordinates pickup.</p></div></div></div></section>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #080d1a;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: background 0.25s ease;
+    }
+    /* Checkerboard backdrop for transparent preview mode */
+    .checkerboard-bg {
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .glass-panel {
+      background: rgba(11, 18, 33, 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .btn-pill {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container">
+    <!-- Top Bar: Brand Identity + Export Actions -->
+    <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+      <!-- Brand Badge -->
+      <div class="glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 pointer-events-auto">
+        <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-400 shadow-inner">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9.5 11.5a3.5 3.5 0 0 1 5 0" stroke-linecap="round"/>
+            <path d="M8 9.5a6 6 0 0 1 8 0" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-white font-bold text-sm sm:text-base tracking-tight">TagGuard™ 3D Studio</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
+              Rugged Silicone Luggage Tag • NTAG213 + Laser QR
+            </span>
+          </div>
+          <p class="text-slate-400 text-xs mt-0.5">
+            PPT: <span class="text-slate-200">Insert → 3D Models (.GLB)</span> · Canva: <span class="text-slate-200">Upload Transparent PNG</span>
+          </p>
+        </div>
+      </div>
 
-<section id="products"><span class="tag">Product Lineup</span><h2 class="r">Engineered for <em>every surface</em> &amp; daily carry.</h2>
-<div class="grid">
-<div class="card prod r"><img class="art" src="assets/sticker.svg" alt="TagGuard sticker" loading="lazy"><h3>Anti-Metal Smart Stickers</h3><p>Ferrite-shielded NTAG213 inlay + UV-laminated waterproof 3M vinyl QR.<br><b>Best for:</b> steel bottles, laptops, tablets, helmets, calculators.</p></div>
-<div class="card prod r"><img class="art" src="assets/keychain.svg" alt="TagGuard keychain" loading="lazy"><h3>Epoxy-Domed NFC Keychains</h3><p>Scratch-proof resin dome sealing an NFC chip and serialized QR core.<br><b>Best for:</b> house/bike/car keys, backpacks, gym bags.</p></div>
-<div class="card prod r"><img class="art" src="assets/luggage.svg" alt="TagGuard luggage tag" loading="lazy"><h3>Rugged Silicone Luggage Tags</h3><p>Heat-resistant NFC disc + laser-etched QR, heavy-duty loop strap.<br><b>Best for:</b> suitcases, laptop sleeves, camera bags, sports kits.</p></div></div></section>
+      <!-- Export Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <button id="btn-export-png" class="btn-pill glass-panel hover:bg-slate-800/90 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Transparent PNG</span>
+        </button>
 
-<section id="market"><span class="tag">Market Opportunity</span><h2 class="r">A massive, high-frequency <em>everyday market.</em></h2>
-<p class="sub r">350M+ urban commuters and students carry unprotected daily gear across India.</p>
-<div class="funnel">
-<div class="fb r"><b><span class="cnt" data-n="550">0</span>M+</b>TAM — 250M+ students and 300M+ daily urban commuters<span class="est">Team est.</span></div>
-<div class="fb r" style="width:80%"><b>~<span class="cnt" data-n="65">0</span>M</b>SAM — smartphone-connected urban households, riders and institution-backed students<span class="est">Team est.</span></div>
-<div class="fb r" style="width:60%"><b><span class="cnt" data-n="325000">0</span>+</b>SOM (Year 1–2) — 0.5% of SAM in packs sold, a ₹10+ Crore revenue pipeline<span class="est">Projection</span></div></div></section>
+        <button id="btn-export-glb" class="btn-pill bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-teal-500/25 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span>Download .GLB for PPT</span>
+        </button>
+      </div>
+    </div>
 
-<section id="pricing"><span class="tag">Pricing &amp; Unit Economics</span><h2 class="r">Strong margins from day one, <em>recurring upside.</em></h2>
-<div class="grid">
-<div class="card r"><h3>Student Pack</h3><div class="price">₹249</div><p>2 Anti-Metal NFC+QR stickers + 4 waterproof QR stickers + 1 epoxy keychain.</p><p>₹96 COGS + ₹10 cloud + ₹55 shipping/PG = <b>₹88 gross profit</b>. School bulk orders: ₹143 / 57%.</p></div>
-<div class="card r"><h3>Commuter &amp; Traveler Pro</h3><div class="price">₹499</div><p>4 Anti-Metal stickers + 2 epoxy NFC keychains + 1 silicone luggage tag.</p><p>₹186 COGS + ₹15 cloud + ₹60 shipping/PG = <b>₹238 gross profit</b>. 48% at launch, 65%+ at 10,000+ units.</p></div>
-<div class="card r"><h3>Pro Plan</h3><div class="price">₹99/yr</div><p>WhatsApp alerts and GPS pings stay free for life. Pro unlocks masked voice calling, offline SMS alerts and a family dashboard.</p></div></div></section>
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-2">
+      <div class="bg-slate-900/95 text-white border border-teal-400/40 px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+        <span id="toast-msg">Exported successfully!</span>
+      </div>
+    </div>
 
-<section id="gtm"><span class="tag">Go-To-Market</span><h2 class="r">Three-pillar engine for <em>low-CAC growth.</em></h2>
-<div class="tl">
-<div class="r"><h3>Months 1–3 · Campus Ambassadors &amp; Viral Proof</h3><p>Student ambassadors across colleges, coaching hubs and cycling clubs, plus “Lost Wallet Recovery” social experiments on Reels and Shorts.</p></div>
-<div class="r"><h3>Months 4–8 · B2B2C School &amp; Corporate</h3><p>Co-branded “Student Belonging Safety Kits” in school bundles; custom packs as corporate onboarding swag.</p></div>
-<div class="r"><h3>Months 9–12 · Quick Commerce &amp; Travel</h3><p>Blinkit, Zepto and Swiggy Instamart for last-minute buyers packing before a flight, train or exam.</p></div></div></section>
+    <!-- Bottom Controls Dock -->
+    <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-col lg:flex-row items-center justify-center gap-2.5 pointer-events-none">
+      <!-- Camera Presets -->
+      <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1 pointer-events-auto">
+        <button data-cam="hero" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-teal-500 text-slate-950 cursor-pointer">
+          Hero Angle
+        </button>
+        <button data-cam="front" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Front QR & Branding
+        </button>
+        <button data-cam="clasp" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Cable Clasp Detail
+        </button>
+        <button data-cam="back" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Back NFC Detail
+        </button>
+      </div>
 
-<section id="moat"><span class="tag">Competition &amp; Moat</span><h2 class="r">Why we win — and <em>stay defensible.</em></h2>
-<div class="sc r"><table class="tbl"><tr><th></th><th>AirTag / JioTag</th><th>Name &amp; number sticker</th><th class="us">TagGuard</th></tr>
-<tr><td>Price</td><td>₹1,000–₹3,500</td><td>~₹50</td><td class="us">From ₹249 a pack</td></tr>
-<tr><td>Battery</td><td>Needed</td><td>None</td><td class="us">None</td></tr>
-<tr><td>Privacy</td><td>Good</td><td>Leaks number</td><td class="us">Masked calling</td></tr>
-<tr><td>Sticks flat</td><td>No</td><td>Yes</td><td class="us">Yes</td></tr></table></div>
-<div class="grid"><div class="card r"><h3>Verified Trust Network</h3><p>A “Protected by TagGuard” badge reassures strangers that scanning is safe.</p></div>
-<div class="card r"><h3>Telecom &amp; Compliance</h3><p>DLT-approved SMS, WhatsApp Business API and masked VOIP routing — a barrier for copycats.</p></div>
-<div class="card r"><h3>Lifestyle Brand</h3><p>Limited drops — matte, neon, anime, sports — turn labels into collectibles.</p></div></div></section>
+      <!-- Backdrop Mode & Auto-Spin -->
+      <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1 pointer-events-auto">
+        <button data-bg="dark" class="bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-white/15 text-white cursor-pointer">
+          Dark Pitch Studio
+        </button>
+        <button data-bg="light" class="bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Clean Light
+        </button>
+        <button data-bg="transparent" class="bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Transparent Grid
+        </button>
+        <div class="w-px h-5 bg-white/15 mx-1"></div>
+        <button id="btn-autorotate" class="btn-pill px-3 py-2 rounded-xl text-xs font-medium text-teal-300 hover:bg-white/10 flex items-center gap-1.5 cursor-pointer">
+          <svg id="spin-icon" class="w-3.5 h-3.5 animate-spin" style="animation-duration: 7s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <polyline points="21 3 21 8 16 8"/>
+          </svg>
+          <span>Auto-Spin: ON</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
-<section id="ask"><span class="tag">Roadmap &amp; The Ask</span><h2 class="r">Twelve months to <em>50,000+ protected items.</em></h2>
-<div class="tl">
-<div class="r"><h3>Q1 · Foundation</h3><p>Launch D2C store, fulfil the first 5,000 packs, onboard 25 campus ambassadors.</p></div>
-<div class="r"><h3>Q2 · B2B2C Expansion</h3><p>Close 15+ school and corporate partnerships; launch the ₹99/year Pro masked-calling plan.</p></div>
-<div class="r"><h3>Q3–Q4 · Scale</h3><p>Go live on Blinkit/Zepto, optimise ODM tooling to cut COGS by 45%, cross 50,000+ active protected items.</p></div></div>
-<div class="ask r" style="margin-top:50px"><h2>Help us bring <em>every lost thing</em> home.</h2><p class="sub" style="margin:auto">Investment ask: [Amount] for [Equity %] — to be filled in.</p></div></section>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
-<section id="team"><span class="tag">The Team</span><h2 class="r">Four students. <em>One mission.</em></h2>
-<div class="grid">
-<div class="card r"><div class="av">AJ</div><h3>Ayush Jha</h3></div><div class="card r"><div class="av">DS</div><h3>Dharwik Singh</h3></div>
-<div class="card r"><div class="av">AK</div><h3>Ansh Kumar</h3></div><div class="card r"><div class="av">A</div><h3>Adwita</h3></div></div>
-<p class="src">Market and loss figures are team estimates for pitch purposes. Verify and cite primary sources (e.g. census, AISHE, MoHUA, TRAI) before presenting.</p></section>
-<footer>© 2026 TagGuard · Built by Ayush, Dharwik, Ansh &amp; Adwita</footer>
+    // =========================================================================
+    // 1. SCENE, RENDERER & STUDIO LIGHTING SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080d1a);
 
-<div id="cb"><div id="cbw"><header>TagGuard Assistant</header><div id="cbm"></div><form id="cbf" onsubmit="return false"><input id="cbi" placeholder="Ask anything…" autocomplete="off"><button id="cbs">Send</button></form></div><button id="cbt" aria-label="Chat">💬</button></div>
+    const camera = new THREE.PerspectiveCamera(
+      35,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
+    camera.position.set(2.9, 1.35, 6.4);
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script src="model-data.js"></script>
-<script src="script.js"></script>
-</body></html>
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true
+    });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.4;
+    controls.maxDistance = 14;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.35;
+    controls.target.set(0, 0.15, 0);
+
+    // Procedural Studio Environment Map for Stainless Steel Aircraft Cable Reflections
+    function createStudioEnvMap() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x0e1628);
+
+      // Overhead studio softbox
+      const topPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 18),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+      );
+      topPanel.position.set(0, 9, 2);
+      topPanel.rotation.x = Math.PI / 2;
+      envScene.add(topPanel);
+
+      // Right specular strip for brushed metal cable highlights
+      const rightPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 15),
+        new THREE.MeshBasicMaterial({ color: 0xf1f5f9, side: THREE.DoubleSide })
+      );
+      rightPanel.position.set(9, 2, 4);
+      rightPanel.lookAt(0, 0, 0);
+      envScene.add(rightPanel);
+
+      // Left subtle teal rim reflection
+      const leftPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(7, 15),
+        new THREE.MeshBasicMaterial({ color: 0x5eead4, side: THREE.DoubleSide })
+      );
+      leftPanel.position.set(-9, 1, -3);
+      leftPanel.lookAt(0, 0, 0);
+      envScene.add(leftPanel);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return envRT.texture;
+    }
+
+    scene.environment = createStudioEnvMap();
+
+    // Three-Point Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(4.5, 6.5, 5.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.bias = -0.0004;
+    scene.add(keyLight);
+
+    const tealRimLight = new THREE.DirectionalLight(0x2dd4bf, 0.95);
+    tealRimLight.position.set(-5.0, 3.0, -4.5);
+    scene.add(tealRimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.55);
+    fillLight.position.set(-3.5, -2.0, 4.5);
+    scene.add(fillLight);
+
+    // Soft Ground Contact Shadow Plane underneath the tag
+    function createContactShadowTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(256, 256, 20, 256, 256, 240);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
+      grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.24)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    const contactShadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 2.8),
+      new THREE.MeshBasicMaterial({
+        map: createContactShadowTexture(),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    contactShadowPlane.rotation.x = -Math.PI / 2;
+    contactShadowPlane.position.set(0, -1.92, 0);
+    scene.add(contactShadowPlane);
+
+    // =========================================================================
+    // 2. PROCEDURAL TACTILE SILICONE & LASER-ETCHED TEXTURES
+    // =========================================================================
+
+    // Micro-grain bump map for soft-touch matte black silicone feel
+    function createSiliconeGrainTexture() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(size, size);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const val = 118 + Math.floor((Math.random() - 0.5) * 32);
+        data[i] = val;
+        data[i + 1] = val;
+        data[i + 2] = val;
+        data[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 9);
+      return tex;
+    }
+
+    // Braided Aircraft Cable Diagonal Wire Texture (Bump + Color)
+    function createBraidedCableTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(0, 0, size, size);
+
+      // Draw helical braided steel strands
+      for (let offset = -size; offset < size * 2; offset += 22) {
+        const grad = ctx.createLinearGradient(offset, 0, offset + 22, 0);
+        grad.addColorStop(0, '#334155');
+        grad.addColorStop(0.5, '#f8fafc');
+        grad.addColorStop(1, '#334155');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(offset, 0);
+        ctx.lineTo(offset + size, size);
+        ctx.stroke();
+      }
+
+      // Cross-weave micro filaments
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.lineWidth = 3;
+      for (let offset = -size; offset < size * 2; offset += 16) {
+        ctx.beginPath();
+        ctx.moveTo(offset + size, 0);
+        ctx.lineTo(offset, size);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(28, 3);
+      return tex;
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawRoundedCell(ctx, x, y, size, radius) {
+      drawRoundedRectPath(ctx, x, y, size, size, radius);
+      ctx.fill();
+    }
+
+    // Front Face Texture: Matte Black Silicone + Teal Accent Border + Laser-Etched Branding & White QR
+    function createLuggageFrontTexture() {
+      const w = 1024;
+      const h = 1536;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const cx = w / 2;
+
+      // 1. Soft Matte Charcoal-Black Silicone Base (#12151b)
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#161a22');
+      bgGrad.addColorStop(0.5, '#11141a');
+      bgGrad.addColorStop(1, '#0d1015');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle tactile silicone noise overlay
+      for (let i = 0; i < 18000; i++) {
+        const nx = Math.random() * w;
+        const ny = Math.random() * h;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.035)';
+        ctx.fillRect(nx, ny, 2, 2);
+      }
+
+      // 2. Subtle Teal Accent Perimeter Border
+      ctx.save();
+      drawRoundedRectPath(ctx, 56, 56, w - 112, h - 112, 118);
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 8;
+      ctx.shadowColor = 'rgba(20, 184, 166, 0.35)';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      // Inner subtle dark groove border
+      drawRoundedRectPath(ctx, 74, 74, w - 148, h - 148, 104);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Top Header Section (Below Eyelet Grommet Zone y = 310..520)
+      // TagGuard Shield + Wordmark
+      ctx.save();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 68px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TagGuard', cx, 395);
+
+      // Teal Accent Divider Bar
+      const barW = 240;
+      const barGrad = ctx.createLinearGradient(cx - barW / 2, 0, cx + barW / 2, 0);
+      barGrad.addColorStop(0, 'rgba(20, 184, 166, 0.1)');
+      barGrad.addColorStop(0.5, '#2dd4bf');
+      barGrad.addColorStop(1, 'rgba(20, 184, 166, 0.1)');
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(cx - barW / 2, 422, barW, 5);
+
+      // Laser-etched subtitle: "SCAN OR TAP • NFC + QR"
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.fillText('SCAN OR TAP  •  NFC + QR', cx, 476);
+      ctx.restore();
+
+      // 4. Lower-Middle Centered Permanent Laser-Etched White/Silver QR Code
+      const qrBoxSize = 590;
+      const qrBoxX = cx - qrBoxSize / 2;
+      const qrBoxY = 555;
+
+      // Subtle laser-etched dark recess plate behind QR
+      ctx.save();
+      drawRoundedRectPath(ctx, qrBoxX - 24, qrBoxY - 24, qrBoxSize + 48, qrBoxSize + 48, 44);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Crisp Laser-Etched White QR Matrix
+      const modules = 25;
+      const cell = qrBoxSize / modules;
+
+      let seed = 88321;
+      function nextRand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      function isFinderZone(r, c) {
+        if (r < 8 && c < 8) return true;
+        if (r < 8 && c >= modules - 8) return true;
+        if (r >= modules - 8 && c < 8) return true;
+        return false;
+      }
+
+      function isAlignmentZone(r, c) {
+        return r >= 16 && r <= 20 && c >= 16 && c <= 20;
+      }
+
+      ctx.fillStyle = '#f1f5f9'; // Permanent laser-etched white/silver pigment
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (isFinderZone(r, c) || isAlignmentZone(r, c)) continue;
+          if (r === 6) {
+            if (c % 2 === 0) drawRoundedCell(ctx, qrBoxX + c * cell, qrBoxY + r * cell, cell * 0.86, 4);
+            continue;
+          }
+          if (c === 6) {
+            if (r % 2 === 0) drawRoundedCell(ctx, qrBoxX + c * cell, qrBoxY + r * cell, cell * 0.86, 4);
+            continue;
+          }
+          // Center emblem clearance
+          if (r >= 10 && r <= 14 && c >= 10 && c <= 14) continue;
+
+          if (nextRand() > 0.47) {
+            drawRoundedCell(ctx, qrBoxX + c * cell, qrBoxY + r * cell, cell * 0.86, 4);
+          }
+        }
+      }
+
+      function drawFinder(r0, c0) {
+        const x = qrBoxX + c0 * cell;
+        const y = qrBoxY + r0 * cell;
+        const size = 7 * cell;
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = cell * 0.95;
+        ctx.strokeRect(x + cell * 0.5, y + cell * 0.5, size - cell, size - cell);
+
+        ctx.fillStyle = '#f8fafc';
+        drawRoundedCell(ctx, x + 2 * cell, y + 2 * cell, 3 * cell, 6);
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+
+      // Alignment Pattern
+      const ax = qrBoxX + 16 * cell;
+      const ay = qrBoxY + 16 * cell;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = cell * 0.85;
+      ctx.strokeRect(ax + cell * 0.45, ay + cell * 0.45, 4.1 * cell, 4.1 * cell);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(ax + 2 * cell, ay + 2 * cell, cell, cell);
+
+      // Center Teal Shield Badge inside QR
+      ctx.save();
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath();
+      ctx.arc(cx, qrBoxY + qrBoxSize / 2, cell * 2.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.font = '800 42px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TG', cx, qrBoxY + qrBoxSize / 2 + 2);
+      ctx.restore();
+
+      // 5. Bottom Footer Laser Etching
+      ctx.save();
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '700 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PRIVATE LOST & FOUND RECOVERY', cx, 1265);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 24px Inter, sans-serif';
+      ctx.fillText('No Battery  •  Waterproof  •  Instant GPS Alert', cx, 1315);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    // Back Face Texture: Molded Recessed NFC Wave Emblem + Laser-Etched Serial ID
+    function createLuggageBackTexture() {
+      const w = 1024;
+      const h = 1536;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const cx = w / 2;
+      const cy = h / 2 + 60;
+
+      // Soft Matte Black Silicone Base
+      ctx.fillStyle = '#11141a';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle perimeter molded border
+      drawRoundedRectPath(ctx, 56, 56, w - 112, h - 112, 118);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Molded Recessed Circular NFC Zone
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 90, 210, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0d12';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Laser-Etched NFC Contactless Wave Icon
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      for (let i = 1; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.arc(cx - 48, cy - 90, i * 36, -Math.PI * 0.36, Math.PI * 0.36);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Laser-Etched Silver/White Product Typography & Serial Number
+      ctx.save();
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 54px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TagGuard', cx, cy + 215);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 28px Inter, sans-serif';
+      ctx.fillText('TAP PHONE HERE TO IDENTIFY', cx, cy + 272);
+
+      // Laser-etched Serial Badge Box
+      drawRoundedRectPath(ctx, cx - 260, cy + 335, 520, 74, 18);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 28px monospace';
+      ctx.fillText('SN: TG-LUG-90482-IN', cx, cy + 382);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. BUILD THE 3D RUGGED SILICONE LUGGAGE TAG + STAINLESS STEEL CABLE LOOP
+    // =========================================================================
+    const productRoot = new THREE.Group();
+    productRoot.name = 'TagGuard_Rugged_Silicone_Luggage_Tag';
+    scene.add(productRoot);
+
+    const siliconeGrain = createSiliconeGrainTexture();
+    const frontTexture = createLuggageFrontTexture();
+    const backTexture = createLuggageBackTexture();
+    const cableTexture = createBraidedCableTexture();
+
+    // Soft-touch matte black silicone material
+    const blackSiliconeMat = new THREE.MeshStandardMaterial({
+      color: 0x14171f,
+      roughness: 0.76,
+      metalness: 0.04,
+      bumpMap: siliconeGrain,
+      bumpScale: 0.004
+    });
+
+    // Gunmetal dark metallic grommet material
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x262c38,
+      metalness: 0.88,
+      roughness: 0.28
+    });
+
+    // Heavy-duty stainless steel aircraft cable material
+    const stainlessCableMat = new THREE.MeshStandardMaterial({
+      color: 0xd8e1eb,
+      map: cableTexture,
+      bumpMap: cableTexture,
+      bumpScale: 0.015,
+      metalness: 0.90,
+      roughness: 0.28
+    });
+
+    // Machined brushed steel barrel clasp material
+    const barrelSteelMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.94,
+      roughness: 0.18
+    });
+
+    // -------------------------------------------------------------------------
+    // A. SILICONE TAG BODY (ROUNDED RECTANGLE WITH BEVELED EDGES + TOP HOLE)
+    // -------------------------------------------------------------------------
+    const tagGroup = new THREE.Group();
+    tagGroup.name = 'Silicone_Tag_Body';
+    tagGroup.position.set(0, -0.45, 0);
+    productRoot.add(tagGroup);
+
+    const tagW = 1.72;
+    const tagH = 2.58;
+    const cornerR = 0.24;
+    const bodyDepth = 0.14;
+    const holeCenterY = tagH / 2 - 0.30; // Top center grommet position
+    const holeRadius = 0.135;
+
+    function createRoundedTagShape(w, h, r, withHole = true) {
+      const shape = new THREE.Shape();
+      const x = -w / 2;
+      const y = -h / 2;
+
+      shape.moveTo(x + r, y);
+      shape.lineTo(x + w - r, y);
+      shape.quadraticCurveTo(x + w, y, x + w, y + r);
+      shape.lineTo(x + w, y + h - r);
+      shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      shape.lineTo(x + r, y + h);
+      shape.quadraticCurveTo(x, y + h, x, y + h - r);
+      shape.lineTo(x, y + r);
+      shape.quadraticCurveTo(x, y, x + r, y);
+
+      if (withHole) {
+        const hole = new THREE.Path();
+        hole.absarc(0, holeCenterY, holeRadius, 0, Math.PI * 2, true);
+        shape.holes.push(hole);
+      }
+      return shape;
+    }
+
+    const extrudeSettings = {
+      depth: bodyDepth,
+      bevelEnabled: true,
+      bevelThickness: 0.032,
+      bevelSize: 0.032,
+      bevelSegments: 5,
+      curveSegments: 32
+    };
+
+    const bodyGeo = new THREE.ExtrudeGeometry(
+      createRoundedTagShape(tagW, tagH, cornerR, true),
+      extrudeSettings
+    );
+    // Center along Z axis
+    bodyGeo.translate(0, 0, -bodyDepth / 2);
+
+    const bodyMesh = new THREE.Mesh(bodyGeo, blackSiliconeMat);
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    tagGroup.add(bodyMesh);
+
+    // Front & Back Artwork Face Plates (Planar UV-mapped rounded plates sitting flush on the tag)
+    function createFacePlateGeometry(w, h, r) {
+      const shape = createRoundedTagShape(w, h, r, true);
+      const geo = new THREE.ShapeGeometry(shape, 32);
+
+      // Compute normalized UVs (0..1) matching the 1024x1536 canvas texture
+      const pos = geo.attributes.position;
+      const uvs = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const u = (vx + w / 2) / w;
+        const v = (vy + h / 2) / h;
+        uvs.setXY(i, u, v);
+      }
+      uvs.needsUpdate = true;
+      return geo;
+    }
+
+    const faceZOffset = bodyDepth / 2 + 0.0325;
+
+    const frontPlateGeo = createFacePlateGeometry(tagW, tagH, cornerR);
+    const frontPlateMat = new THREE.MeshStandardMaterial({
+      map: frontTexture,
+      roughness: 0.68,
+      metalness: 0.06,
+      bumpMap: siliconeGrain,
+      bumpScale: 0.0025
+    });
+    const frontPlate = new THREE.Mesh(frontPlateGeo, frontPlateMat);
+    frontPlate.position.z = faceZOffset;
+    frontPlate.name = 'Front_Laser_Etched_Face';
+    tagGroup.add(frontPlate);
+
+    const backPlateGeo = createFacePlateGeometry(tagW, tagH, cornerR);
+    const backPlateMat = new THREE.MeshStandardMaterial({
+      map: backTexture,
+      roughness: 0.72,
+      metalness: 0.05,
+      bumpMap: siliconeGrain,
+      bumpScale: 0.003
+    });
+    const backPlate = new THREE.Mesh(backPlateGeo, backPlateMat);
+    backPlate.rotation.y = Math.PI;
+    backPlate.position.z = -faceZOffset;
+    backPlate.name = 'Back_NFC_Face';
+    tagGroup.add(backPlate);
+
+    // -------------------------------------------------------------------------
+    // B. REINFORCED METALLIC + SILICONE EYELET GROMMET AT TOP CENTER
+    // -------------------------------------------------------------------------
+    const grommetGroup = new THREE.Group();
+    grommetGroup.name = 'Reinforced_Eyelet_Grommet';
+    grommetGroup.position.set(0, holeCenterY, 0);
+    tagGroup.add(grommetGroup);
+
+    // Inner metal sleeve lining the eyelet hole
+    const sleeveGeo = new THREE.CylinderGeometry(
+      holeRadius + 0.004,
+      holeRadius + 0.004,
+      bodyDepth + 0.068,
+      36,
+      1,
+      true
+    );
+    sleeveGeo.rotateX(Math.PI / 2);
+    const sleeveMesh = new THREE.Mesh(sleeveGeo, darkMetalMat);
+    grommetGroup.add(sleeveMesh);
+
+    // Front & Back raised grommet flanges
+    const flangeGeo = new THREE.TorusGeometry(holeRadius + 0.022, 0.024, 18, 48);
+    const frontFlange = new THREE.Mesh(flangeGeo, darkMetalMat);
+    frontFlange.position.z = faceZOffset + 0.004;
+    grommetGroup.add(frontFlange);
+
+    const backFlange = new THREE.Mesh(flangeGeo, darkMetalMat);
+    backFlange.position.z = -faceZOffset - 0.004;
+    grommetGroup.add(backFlange);
+
+    // -------------------------------------------------------------------------
+    // C. HEAVY-DUTY BRAIDED STAINLESS STEEL LOOP STRAP + BARREL SCREW CLASP
+    // -------------------------------------------------------------------------
+    const strapGroup = new THREE.Group();
+    strapGroup.name = 'Stainless_Steel_Loop_Strap';
+    productRoot.add(strapGroup);
+
+    // World Y of the grommet center:
+    // tagGroup.position.y (-0.45) + holeCenterY (0.99) = 0.54
+    const grommetWorldY = -0.45 + holeCenterY;
+
+    // Closed 3D CatmullRomCurve3 passing cleanly through the top eyelet hole
+    // and curving naturally up and slightly tilted so both front & back are visible
+    const loopPoints = [
+      new THREE.Vector3(0.0, grommetWorldY - 0.02, 0.14),   // Front exit of grommet
+      new THREE.Vector3(0.05, grommetWorldY + 0.36, 0.24),  // Rising front strand
+      new THREE.Vector3(0.16, grommetWorldY + 0.92, 0.16),  // Upper right curve (clasp sits here)
+      new THREE.Vector3(0.02, grommetWorldY + 1.32, 0.0),   // Top apex of aircraft cable loop
+      new THREE.Vector3(-0.14, grommetWorldY + 0.90, -0.15),// Upper left return curve
+      new THREE.Vector3(-0.04, grommetWorldY + 0.34, -0.23),// Descending back strand
+      new THREE.Vector3(0.0, grommetWorldY - 0.02, -0.14)   // Back entry of grommet
+    ];
+
+    const cableCurve = new THREE.CatmullRomCurve3(loopPoints, true, 'centripetal', 0.5);
+    const cableGeo = new THREE.TubeGeometry(cableCurve, 128, 0.032, 16, true);
+    const cableMesh = new THREE.Mesh(cableGeo, stainlessCableMat);
+    cableMesh.castShadow = true;
+    strapGroup.add(cableMesh);
+
+    // Threaded Cylindrical Barrel Screw Clasp positioned along the upper-right segment (t = 0.28)
+    const claspGroup = new THREE.Group();
+    claspGroup.name = 'Threaded_Barrel_Screw_Clasp';
+    const claspT = 0.28;
+    const claspPos = cableCurve.getPointAt(claspT);
+    const claspTangent = cableCurve.getTangentAt(claspT).normalize();
+
+    claspGroup.position.copy(claspPos);
+    // Align cylinder Y-axis with the cable tangent direction
+    const upVec = new THREE.Vector3(0, 1, 0);
+    claspGroup.quaternion.setFromUnitVectors(upVec, claspTangent);
+    strapGroup.add(claspGroup);
+
+    // Main threaded barrel body
+    const barrelGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.36, 32);
+    const barrelMesh = new THREE.Mesh(barrelGeo, barrelSteelMat);
+    barrelMesh.castShadow = true;
+    claspGroup.add(barrelMesh);
+
+    // Knurled grip rings & screw seam on the barrel connector
+    const ringOffsets = [-0.12, -0.08, 0.0, 0.08, 0.12];
+    ringOffsets.forEach((yOff, idx) => {
+      const isCenterSeam = idx === 2;
+      const rGeo = new THREE.TorusGeometry(0.069, isCenterSeam ? 0.006 : 0.004, 12, 32);
+      rGeo.rotateX(Math.PI / 2);
+      const rMesh = new THREE.Mesh(rGeo, isCenterSeam ? darkMetalMat : barrelSteelMat);
+      rMesh.position.y = yOff;
+      claspGroup.add(rMesh);
+    });
+
+    // Tapered crimping collars at both ends of the barrel clasp
+    const topCap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.044, 0.066, 0.06, 24),
+      barrelSteelMat
+    );
+    topCap.position.y = 0.21;
+    claspGroup.add(topCap);
+
+    const botCap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.066, 0.044, 0.06, 24),
+      barrelSteelMat
+    );
+    botCap.position.y = -0.21;
+    claspGroup.add(botCap);
+
+    // Slight natural studio angle on the whole assembly
+    productRoot.rotation.set(0.04, -0.18, 0.03);
+
+    // =========================================================================
+    // 4. CAMERA PRESETS, BACKDROP MODES & PPT / CANVA EXPORT
+    // =========================================================================
+    let targetCamPos = new THREE.Vector3(2.9, 1.35, 6.4);
+    let targetLookAt = new THREE.Vector3(0, 0.15, 0);
+    let isTransitioningCam = false;
+
+    const cameraPresets = {
+      hero: {
+        pos: new THREE.Vector3(2.9, 1.35, 6.4),
+        target: new THREE.Vector3(0, 0.15, 0)
+      },
+      front: {
+        pos: new THREE.Vector3(0.0, -0.45, 4.9),
+        target: new THREE.Vector3(0.0, -0.45, 0.0)
+      },
+      clasp: {
+        pos: new THREE.Vector3(1.65, 1.85, 2.55),
+        target: new THREE.Vector3(0.08, 1.35, 0.06)
+      },
+      back: {
+        pos: new THREE.Vector3(-0.35, -0.35, -5.0),
+        target: new THREE.Vector3(0.0, -0.35, 0.0)
+      }
+    };
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-cam');
+        const preset = cameraPresets[key];
+        if (!preset) return;
+
+        setAutoRotate(false);
+        targetCamPos.copy(preset.pos);
+        targetLookAt.copy(preset.target);
+        isTransitioningCam = true;
+
+        document.querySelectorAll('.cam-btn').forEach((b) => {
+          b.className = 'cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer';
+        });
+        btn.className = 'cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-teal-500 text-slate-950 cursor-pointer';
+      });
+    });
+
+    controls.addEventListener('start', () => {
+      isTransitioningCam = false;
+    });
+
+    // Studio Backdrop Mode Switcher
+    let currentBgMode = 'dark';
+    document.querySelectorAll('.bg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentBgMode = btn.getAttribute('data-bg');
+        container.classList.remove('checkerboard-bg');
+
+        if (currentBgMode === 'light') {
+          scene.background = new THREE.Color(0xf1f5f9);
+          contactShadowPlane.visible = true;
+        } else if (currentBgMode === 'transparent') {
+          scene.background = null;
+          renderer.setClearColor(0x000000, 0);
+          container.classList.add('checkerboard-bg');
+          contactShadowPlane.visible = false;
+        } else {
+          scene.background = new THREE.Color(0x080d1a);
+          contactShadowPlane.visible = true;
+        }
+
+        document.querySelectorAll('.bg-btn').forEach((b) => {
+          b.className = 'bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer';
+        });
+        btn.className = 'bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-white/15 text-white cursor-pointer';
+      });
+    });
+
+    // Auto-Rotate Toggle
+    const btnAutoRotate = document.getElementById('btn-autorotate');
+    const spinIcon = document.getElementById('spin-icon');
+    function setAutoRotate(enabled) {
+      controls.autoRotate = enabled;
+      btnAutoRotate.querySelector('span').textContent = enabled ? 'Auto-Spin: ON' : 'Auto-Spin: OFF';
+      if (enabled) {
+        spinIcon.classList.add('animate-spin');
+        btnAutoRotate.classList.add('text-teal-300');
+        btnAutoRotate.classList.remove('text-slate-400');
+      } else {
+        spinIcon.classList.remove('animate-spin');
+        btnAutoRotate.classList.remove('text-teal-300');
+        btnAutoRotate.classList.add('text-slate-400');
+      }
+    }
+
+    btnAutoRotate.addEventListener('click', () => {
+      setAutoRotate(!controls.autoRotate);
+    });
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 3800);
+    }
+
+    // Export 1: High-Res Transparent PNG for Canva & PowerPoint
+    document.getElementById('btn-export-png').addEventListener('click', () => {
+      const prevBg = scene.background;
+      const prevShadowVis = contactShadowPlane.visible;
+
+      scene.background = null;
+      contactShadowPlane.visible = false;
+      renderer.setClearColor(0x000000, 0);
+      renderer.render(scene, camera);
+
+      const dataURL = renderer.domElement.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = 'TagGuard_Luggage_Tag_3D.png';
+      link.href = dataURL;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Restore previous view state
+      scene.background = prevBg;
+      contactShadowPlane.visible = prevShadowVis;
+      renderer.render(scene, camera);
+      showToast('Saved Transparent PNG! Ready to drop straight into Canva or PPT.');
+    });
+
+    // Export 2: Real .GLB 3D Model File for PowerPoint (Insert > 3D Models > This Device)
+    document.getElementById('btn-export-glb').addEventListener('click', () => {
+      try {
+        const exporter = new GLTFExporter();
+        exporter.parse(
+          productRoot,
+          function (result) {
+            const blob = new Blob([result], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'TagGuard_Luggage_Tag.glb';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded TagGuard_Luggage_Tag.glb! Use Insert → 3D Models in PPT.');
+          },
+          function (error) {
+            console.error('GLTFExporter error:', error);
+            showToast('GLB export encountered an error. Try Transparent PNG.');
+          },
+          { binary: true }
+        );
+      } catch (err) {
+        console.error(err);
+        showToast('Could not export .GLB — try Transparent PNG instead.');
+      }
+    });
+
+    // =========================================================================
+    // 5. RESPONSIVE RESIZE & ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Subtle floating levitation + gentle pendulum sway on the tag
+      productRoot.position.y = Math.sin(elapsed * 1.45) * 0.04;
+      tagGroup.rotation.z = Math.sin(elapsed * 1.3) * 0.014;
+
+      if (isTransitioningCam) {
+        camera.position.lerp(targetCamPos, 0.085);
+        controls.target.lerp(targetLookAt, 0.085);
+        if (
+          camera.position.distanceTo(targetCamPos) < 0.02 &&
+          controls.target.distanceTo(targetLookAt) < 0.02
+        ) {
+          isTransitioningCam = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
+3D MODEL:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TagGuard — 3D Epoxy NFC Keychain Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 Core + OrbitControls + GLTFExporter -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #080d1a;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    /* Subtle glassmorphism HUD */
+    .glass-panel {
+      background: rgba(13, 21, 38, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .glass-panel-light {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+    .btn-pill {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container">
+    <!-- Top Header Bar -->
+    <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+      <!-- Brand Badge -->
+      <div id="brand-card" class="glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 pointer-events-auto">
+        <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-400 font-bold text-lg shadow-inner">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9.5 11.5a3.5 3.5 0 0 1 5 0" stroke-linecap="round"/>
+            <path d="M8 9.5a6 6 0 0 1 8 0" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="brand-title" class="text-white font-bold text-sm sm:text-base tracking-tight">TagGuard™ 3D Hardware</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">NTAG213 + QR</span>
+          </div>
+          <p id="brand-sub" class="text-slate-400 text-xs">Drag to orbit · Scroll to zoom · Right-click to pan</p>
+        </div>
+      </div>
+
+      <!-- PPT Export Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <button id="btn-export-png" class="btn-pill glass-panel hover:bg-slate-800/90 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Transparent PNG</span>
+        </button>
+
+        <button id="btn-export-glb" class="btn-pill bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-teal-500/25 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span>Download .GLB for PPT</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 pointer-events-none transition-all duration-300 transform -translate-y-2">
+      <div class="bg-slate-900/95 text-white border border-teal-400/40 px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+        <span id="toast-msg">Exported successfully!</span>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-col md:flex-row items-center justify-center gap-2.5 pointer-events-none">
+      <!-- Camera Presets -->
+      <div id="camera-dock" class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1 pointer-events-auto">
+        <button data-cam="hero" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-teal-500 text-slate-950 cursor-pointer">
+          Hero Angle
+        </button>
+        <button data-cam="front" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Front QR
+        </button>
+        <button data-cam="dome" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Epoxy Dome Side
+        </button>
+        <button data-cam="back" class="cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          Back Engraving
+        </button>
+      </div>
+
+      <!-- Studio Backdrop & Spin Toggle -->
+      <div id="env-dock" class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 pointer-events-auto">
+        <button data-bg="dark" class="bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-white/15 text-white cursor-pointer">
+          Dark Studio
+        </button>
+        <button data-bg="white" class="bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+          PPT White
+        </button>
+        <div class="w-px h-5 bg-white/15 mx-1"></div>
+        <button id="btn-autorotate" class="btn-pill px-3 py-2 rounded-xl text-xs font-medium text-teal-300 hover:bg-white/10 flex items-center gap-1.5 cursor-pointer">
+          <svg id="spin-icon" class="w-3.5 h-3.5 animate-spin" style="animation-duration: 6s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <polyline points="21 3 21 8 16 8"/>
+          </svg>
+          <span>Auto-Spin: ON</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SCENE, RENDERER & STUDIO ENVIRONMENT SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080d1a);
+
+    const camera = new THREE.PerspectiveCamera(
+      36,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
+    camera.position.set(2.8, 1.4, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true
+    });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // OrbitControls for smooth inspection
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 14;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.4;
+    controls.target.set(0, -0.35, 0);
+
+    // =========================================================================
+    // 2. PROCEDURAL STUDIO ENVIRONMENT MAP (FOR REALISTIC METAL & EPOXY GLOSS)
+    // =========================================================================
+    function createStudioEnvMap() {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x0f172a);
+
+      // Soft studio ceiling softbox
+      const topLightGeo = new THREE.PlaneGeometry(18, 18);
+      const topLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      const topPanel = new THREE.Mesh(topLightGeo, topLightMat);
+      topPanel.position.set(0, 9, 2);
+      topPanel.rotation.x = Math.PI / 2;
+      envScene.add(topPanel);
+
+      // Warm side strip light (highlights brass key)
+      const warmPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfff3d6, side: THREE.DoubleSide })
+      );
+      warmPanel.position.set(9, 2, 5);
+      warmPanel.lookAt(0, 0, 0);
+      envScene.add(warmPanel);
+
+      // Cool teal/cyan rim softbox (highlights glossy resin dome edge)
+      const coolPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 14),
+        new THREE.MeshBasicMaterial({ color: 0x99f6e4, side: THREE.DoubleSide })
+      );
+      coolPanel.position.set(-9, 1, -4);
+      coolPanel.lookAt(0, 0, 0);
+      envScene.add(coolPanel);
+
+      // Front specular catchlight bar for epoxy dome reflection
+      const frontStrip = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 2.2),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+      );
+      frontStrip.position.set(2.5, 4.5, 8.5);
+      frontStrip.lookAt(0, 0, 0);
+      envScene.add(frontStrip);
+
+      const envRT = pmremGenerator.fromScene(envScene, 0.035);
+      pmremGenerator.dispose();
+      return envRT.texture;
+    }
+
+    const studioEnvMap = createStudioEnvMap();
+    scene.environment = studioEnvMap;
+
+    // Three-point studio lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    keyLight.position.set(4.5, 6.5, 6.0);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x2dd4bf, 0.85);
+    rimLight.position.set(-5.0, 3.5, -4.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.55);
+    fillLight.position.set(-3.5, -2.5, 4.5);
+    scene.add(fillLight);
+
+    // =========================================================================
+    // 3. HIGH-RESOLUTION PROCEDURAL TEXTURES (QR FACE, BACK FACE, BRUSHED METAL)
+    // =========================================================================
+    function createFrontQRTexture() {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // 1. Deep Dark Navy Base (#0b162c)
+      const bgGrad = ctx.createRadialGradient(cx, cy - 80, 40, cx, cy, size * 0.5);
+      bgGrad.addColorStop(0, '#112244');
+      bgGrad.addColorStop(0.75, '#0b162c');
+      bgGrad.addColorStop(1, '#070f1f');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle concentric micro-engraving texture rings
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1.5;
+      for (let r = 80; r < 490; r += 16) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 2. Subtle Vibrant Teal Accent Ring near perimeter
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 442, 0, Math.PI * 2);
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 14;
+      ctx.shadowColor = '#2dd4bf';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+
+      // Inner hairline teal ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, 424, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Top Header: Small NFC contactless wave icon + "SCAN OR TAP"
+      ctx.save();
+      ctx.strokeStyle = '#5eead4';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      const nfcX = cx;
+      const nfcY = 166;
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(nfcX, nfcY + 12, i * 11, -Math.PI * 0.72, -Math.PI * 0.28);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.letterSpacing = '4px';
+      ctx.fillText('NFC + QR SMART TAG', cx, 212);
+      ctx.restore();
+
+      // 4. Crisp Laser-Etched White QR Code in Center
+      const modules = 25;
+      const qrSize = 420;
+      const cell = qrSize / modules;
+      const startX = cx - qrSize / 2;
+      const startY = cy - qrSize / 2 + 8;
+
+      // Deterministic pseudo-random matrix for realistic scannable-looking QR pattern
+      let seed = 42019;
+      function nextRand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      function isFinderZone(r, c) {
+        if (r < 8 && c < 8) return true;
+        if (r < 8 && c >= modules - 8) return true;
+        if (r >= modules - 8 && c < 8) return true;
+        return false;
+      }
+
+      function isAlignmentZone(r, c) {
+        return r >= 16 && r <= 20 && c >= 16 && c <= 20;
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.25)';
+      ctx.shadowBlur = 4;
+
+      // Draw data modules as crisp laser-etched rounded squares
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (isFinderZone(r, c) || isAlignmentZone(r, c)) continue;
+          // Timing patterns
+          if (r === 6) {
+            if (c % 2 === 0) drawRoundedCell(ctx, startX + c * cell, startY + r * cell, cell * 0.86, 3);
+            continue;
+          }
+          if (c === 6) {
+            if (r % 2 === 0) drawRoundedCell(ctx, startX + c * cell, startY + r * cell, cell * 0.86, 3);
+            continue;
+          }
+          // Center shield cutout for subtle "TG" monogram
+          if (r >= 10 && r <= 14 && c >= 10 && c <= 14) continue;
+
+          if (nextRand() > 0.48) {
+            drawRoundedCell(ctx, startX + c * cell, startY + r * cell, cell * 0.86, 3);
+          }
+        }
+      }
+
+      // Draw 3 Finder Patterns (7x7 outer, 5x5 dark gap, 3x3 solid core)
+      function drawFinder(r0, c0) {
+        const x = startX + c0 * cell;
+        const y = startY + r0 * cell;
+        const w = 7 * cell;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = cell * 0.95;
+        ctx.strokeRect(x + cell * 0.5, y + cell * 0.5, w - cell, w - cell);
+
+        ctx.fillStyle = '#ffffff';
+        drawRoundedCell(ctx, x + 2 * cell, y + 2 * cell, 3 * cell, 5);
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+
+      // Draw Alignment Pattern (5x5)
+      const ax = startX + 16 * cell;
+      const ay = startY + 16 * cell;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = cell * 0.85;
+      ctx.strokeRect(ax + cell * 0.45, ay + cell * 0.45, 4.1 * cell, 4.1 * cell);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(ax + 2 * cell, ay + 2 * cell, cell, cell);
+
+      // Center QR Shield Emblem ("TG")
+      ctx.save();
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath();
+      ctx.arc(cx, startY + qrSize / 2, cell * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#071022';
+      ctx.font = '800 32px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TG', cx, startY + qrSize / 2 + 2);
+      ctx.restore();
+
+      // 5. Bottom Brand Wordmark: "TagGuard"
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 44px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TagGuard', cx, 818);
+
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '600 19px Inter, sans-serif';
+      ctx.fillText('PRIVACY-FIRST RECOVERY', cx, 854);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    function drawRoundedCell(ctx, x, y, size, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + size - radius, y);
+      ctx.quadraticCurveTo(x + size, y, x + size, y + radius);
+      ctx.lineTo(x + size, y + size - radius);
+      ctx.quadraticCurveTo(x + size, y + size, x + size - radius, y + size);
+      ctx.lineTo(x + radius, y + size);
+      ctx.quadraticCurveTo(x, y + size, x, y + size - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function createBackFaceTexture() {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // Matte Dark Navy Back
+      ctx.fillStyle = '#0b162c';
+      ctx.fillRect(0, 0, size, size);
+
+      // Teal perimeter ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, 442, 0, Math.PI * 2);
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      // Large Center NFC Contactless Emblem
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      for (let i = 1; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.arc(cx - 35, cy - 30, i * 32, -Math.PI * 0.36, Math.PI * 0.36);
+        ctx.stroke();
+      }
+
+      // Laser-etched white/silver typography
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 54px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TagGuard', cx, cy + 150);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 26px Inter, sans-serif';
+      ctx.fillText('Tap Phone or Scan QR to Return', cx, cy + 205);
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.fillText('ID: TG-8492-IN  •  NO BATTERY', cx, cy + 255);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    function createBrushedMetalTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let y = 0; y < 256; y++) {
+        const shade = 115 + Math.floor(Math.random() * 35);
+        ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. BUILD THE 3D TAGGUARD KEYCHAIN + KEYRING + 3 REALISTIC HOUSE KEYS
+    // =========================================================================
+    const productRoot = new THREE.Group();
+    productRoot.name = 'TagGuard_Keychain_Assembly';
+    scene.add(productRoot);
+
+    const brushedBump = createBrushedMetalTexture();
+
+    // Shared Metallic Materials
+    const chromeSteelMat = new THREE.MeshStandardMaterial({
+      color: 0xdbe4ee,
+      metalness: 0.92,
+      roughness: 0.22,
+      bumpMap: brushedBump,
+      bumpScale: 0.003
+    });
+
+    const nickelKeyMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.88,
+      roughness: 0.28,
+      bumpMap: brushedBump,
+      bumpScale: 0.004
+    });
+
+    const brassKeyMat = new THREE.MeshStandardMaterial({
+      color: 0xd9a74a,
+      metalness: 0.90,
+      roughness: 0.26,
+      bumpMap: brushedBump,
+      bumpScale: 0.004
+    });
+
+    // -------------------------------------------------------------------------
+    // A. MAIN EPOXY-DOMED NFC KEYCHAIN DISC
+    // -------------------------------------------------------------------------
+    const keychainGroup = new THREE.Group();
+    keychainGroup.name = 'TagGuard_Epoxy_Tag';
+    // Position keychain hanging slightly to the left/front from the keyring
+    keychainGroup.position.set(-0.22, -1.05, 0.14);
+    keychainGroup.rotation.set(-0.06, 0.16, 0.08);
+    productRoot.add(keychainGroup);
+
+    const discRadius = 1.15;
+    const discThickness = 0.18;
+
+    // 1. Metallic Silver Outer Bezel / Rim (lathe profile for sleek chamfer)
+    const rimPoints = [
+      new THREE.Vector2(discRadius - 0.06, -discThickness / 2),
+      new THREE.Vector2(discRadius, -discThickness / 2 + 0.02),
+      new THREE.Vector2(discRadius + 0.02, 0),
+      new THREE.Vector2(discRadius, discThickness / 2 - 0.02),
+      new THREE.Vector2(discRadius - 0.06, discThickness / 2)
+    ];
+    const rimGeo = new THREE.LatheGeometry(rimPoints, 72);
+    rimGeo.rotateX(Math.PI / 2);
+    const rimMesh = new THREE.Mesh(rimGeo, chromeSteelMat);
+    rimMesh.castShadow = true;
+    rimMesh.receiveShadow = true;
+    keychainGroup.add(rimMesh);
+
+    // 2. Dark Navy Core Disc
+    const coreGeo = new THREE.CylinderGeometry(discRadius - 0.04, discRadius - 0.04, discThickness - 0.01, 72);
+    coreGeo.rotateX(Math.PI / 2);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x0b162c,
+      roughness: 0.55,
+      metalness: 0.15
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    keychainGroup.add(coreMesh);
+
+    // 3. Front Printed Artwork Plane (Navy + Teal Ring + Crisp White QR Code)
+    const frontTex = createFrontQRTexture();
+    const frontFaceGeo = new THREE.CircleGeometry(discRadius - 0.045, 72);
+    const frontFaceMat = new THREE.MeshStandardMaterial({
+      map: frontTex,
+      roughness: 0.35,
+      metalness: 0.08
+    });
+    const frontFaceMesh = new THREE.Mesh(frontFaceGeo, frontFaceMat);
+    frontFaceMesh.position.z = discThickness / 2 + 0.002;
+    keychainGroup.add(frontFaceMesh);
+
+    // 4. Back Printed Artwork Plane
+    const backTex = createBackFaceTexture();
+    const backFaceGeo = new THREE.CircleGeometry(discRadius - 0.045, 72);
+    const backFaceMat = new THREE.MeshStandardMaterial({
+      map: backTex,
+      roughness: 0.45,
+      metalness: 0.1
+    });
+    const backFaceMesh = new THREE.Mesh(backFaceGeo, backFaceMat);
+    backFaceMesh.rotation.y = Math.PI;
+    backFaceMesh.position.z = -discThickness / 2 - 0.002;
+    keychainGroup.add(backFaceMesh);
+
+    // 5. Clear Glossy Epoxy Resin Dome (Front & Back convex clear domes)
+    // Using a spherical cap profile so studio lights bend and reflect realistically!
+    function createEpoxyDomeGeometry(radius, domeHeight) {
+      const sphereRadius = (radius * radius + domeHeight * domeHeight) / (2 * domeHeight);
+      const thetaMax = Math.asin(radius / sphereRadius);
+      const domeGeo = new THREE.SphereGeometry(
+        sphereRadius,
+        64,
+        24,
+        0,
+        Math.PI * 2,
+        0,
+        thetaMax
+      );
+      domeGeo.rotateX(Math.PI / 2);
+      // Shift so the base of the dome sits cleanly at z = 0
+      const zOffset = -(sphereRadius - domeHeight);
+      domeGeo.translate(0, 0, zOffset);
+      return domeGeo;
+    }
+
+    const epoxyMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.03,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      reflectivity: 1.0,
+      ior: 1.54,
+      depthWrite: false
+    });
+
+    const frontDomeGeo = createEpoxyDomeGeometry(discRadius - 0.042, 0.13);
+    const frontDomeMesh = new THREE.Mesh(frontDomeGeo, epoxyMaterial);
+    frontDomeMesh.position.z = discThickness / 2 + 0.003;
+    frontDomeMesh.name = 'Epoxy_Resin_Dome_Front';
+    keychainGroup.add(frontDomeMesh);
+
+    const backDomeGeo = createEpoxyDomeGeometry(discRadius - 0.042, 0.07);
+    const backDomeMesh = new THREE.Mesh(backDomeGeo, epoxyMaterial);
+    backDomeMesh.rotation.y = Math.PI;
+    backDomeMesh.position.z = -discThickness / 2 - 0.003;
+    backDomeMesh.name = 'Epoxy_Resin_Dome_Back';
+    keychainGroup.add(backDomeMesh);
+
+    // 6. Integrated Top Metallic Eyelet Tab
+    const tabGroup = new THREE.Group();
+    tabGroup.position.set(0, discRadius + 0.13, 0);
+    keychainGroup.add(tabGroup);
+
+    const eyeletRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.16, 0.052, 20, 40),
+      chromeSteelMat
+    );
+    eyeletRing.castShadow = true;
+    tabGroup.add(eyeletRing);
+
+    // Neck connecting tab to main bezel
+    const neckMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.14, 0.18, 24),
+      chromeSteelMat
+    );
+    neckMesh.position.y = -0.11;
+    tabGroup.add(neckMesh);
+
+    // -------------------------------------------------------------------------
+    // B. SPLIT STAINLESS STEEL KEYRING (Double-coil wire torus)
+    // -------------------------------------------------------------------------
+    const keyringGroup = new THREE.Group();
+    keyringGroup.name = 'Split_Metal_Keyring';
+    keyringGroup.position.set(-0.08, 0.62, 0.04);
+    keyringGroup.rotation.set(0.15, -0.18, -0.12);
+    productRoot.add(keyringGroup);
+
+    const ringRadius = 0.48;
+    const wireThickness = 0.036;
+
+    // Two slightly offset coils to mimic a real split keyring
+    const coil1 = new THREE.Mesh(
+      new THREE.TorusGeometry(ringRadius, wireThickness, 20, 64),
+      chromeSteelMat
+    );
+    coil1.position.z = 0.022;
+    coil1.castShadow = true;
+    keyringGroup.add(coil1);
+
+    const coil2 = new THREE.Mesh(
+      new THREE.TorusGeometry(ringRadius, wireThickness, 20, 64),
+      chromeSteelMat
+    );
+    coil2.position.z = -0.022;
+    coil2.castShadow = true;
+    keyringGroup.add(coil2);
+
+    // Small jump ring linking keychain eyelet to the split keyring
+    const jumpRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.14, 0.028, 16, 36),
+      chromeSteelMat
+    );
+    jumpRing.position.set(-0.14, 0.28, 0.08);
+    jumpRing.rotation.set(0.3, Math.PI / 2 - 0.2, 0.1);
+    productRoot.add(jumpRing);
+
+    // -------------------------------------------------------------------------
+    // C. HELPER TO BUILD REALISTIC EXTRUDED HOUSE KEYS (BOW + GROOVED BLADE + TEETH)
+    // -------------------------------------------------------------------------
+    function createHouseKey({
+      material,
+      bowStyle = 'round',
+      bladeLength = 1.45,
+      bladeWidth = 0.30,
+      thickness = 0.065,
+      teethPattern = [0.06, 0.02, 0.09, 0.03, 0.08, 0.01, 0.07]
+    }) {
+      const keyGroup = new THREE.Group();
+
+      // 1. Key Bow (Head) Shape with keyring hole
+      const bowShape = new THREE.Shape();
+      if (bowStyle === 'round') {
+        bowShape.absarc(0, 0, 0.42, 0, Math.PI * 2, false);
+      } else if (bowStyle === 'hex') {
+        const r = 0.44;
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI) / 3 + Math.PI / 6;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (i === 0) bowShape.moveTo(x, y);
+          else bowShape.lineTo(x, y);
+        }
+        bowShape.closePath();
+      } else {
+        // Compact oval/square bow for smaller mailbox key
+        bowShape.absellipse(0, 0, 0.34, 0.38, 0, Math.PI * 2, false, 0);
+      }
+
+      // Hole punched near top of bow
+      const holePath = new THREE.Path();
+      holePath.absarc(0, 0.21, 0.085, 0, Math.PI * 2, true);
+      bowShape.holes.push(holePath);
+
+      const bowGeo = new THREE.ExtrudeGeometry(bowShape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.015,
+        bevelSegments: 3
+      });
+      bowGeo.center();
+      const bowMesh = new THREE.Mesh(bowGeo, material);
+      bowMesh.castShadow = true;
+      bowMesh.receiveShadow = true;
+      keyGroup.add(bowMesh);
+
+      // Decorative recessed collar on bow
+      const collarGeo = new THREE.CylinderGeometry(0.26, 0.26, thickness + 0.032, 32);
+      collarGeo.rotateX(Math.PI / 2);
+      const collarMesh = new THREE.Mesh(collarGeo, material);
+      collarMesh.position.y = -0.05;
+      keyGroup.add(collarMesh);
+
+      // 2. Key Blade with Realistic Bitting (Teeth Notches)
+      const bladeShape = new THREE.Shape();
+      const topY = -0.34;
+      const bottomY = topY - bladeLength;
+      const leftX = -bladeWidth / 2;
+      const rightX = bladeWidth / 2;
+
+      bladeShape.moveTo(leftX, topY);
+      bladeShape.lineTo(rightX, topY);
+
+      // Right edge: serrated teeth bitting going down
+      const stepY = (bladeLength - 0.24) / teethPattern.length;
+      let currY = topY - 0.10;
+      for (let i = 0; i < teethPattern.length; i++) {
+        const notchDepth = teethPattern[i];
+        bladeShape.lineTo(rightX - notchDepth, currY - stepY * 0.45);
+        bladeShape.lineTo(rightX, currY - stepY);
+        currY -= stepY;
+      }
+
+      // Angled tip of the key
+      bladeShape.lineTo(rightX - 0.06, bottomY + 0.07);
+      bladeShape.lineTo(0, bottomY);
+      bladeShape.lineTo(leftX, bottomY + 0.08);
+      bladeShape.lineTo(leftX, topY);
+
+      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+        depth: thickness * 0.72,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.006,
+        bevelSegments: 2
+      });
+      // Center along Z only
+      bladeGeo.translate(0, 0, -(thickness * 0.72) / 2);
+      const bladeMesh = new THREE.Mesh(bladeGeo, material);
+      bladeMesh.castShadow = true;
+      bladeMesh.receiveShadow = true;
+      keyGroup.add(bladeMesh);
+
+      // 3. Milled Keyway Longitudinal Groove on both sides of blade
+      const grooveGeo = new THREE.BoxGeometry(0.045, bladeLength - 0.16, thickness * 0.88);
+      const grooveMesh = new THREE.Mesh(grooveGeo, material);
+      grooveMesh.position.set(-0.03, topY - bladeLength / 2 + 0.04, 0);
+      keyGroup.add(grooveMesh);
+
+      return keyGroup;
+    }
+
+    // Key 1: Classic Brass Yale-style House Key (hanging behind & slightly right)
+    const brassKey = createHouseKey({
+      material: brassKeyMat,
+      bowStyle: 'round',
+      bladeLength: 1.55,
+      bladeWidth: 0.31,
+      thickness: 0.068,
+      teethPattern: [0.07, 0.015, 0.095, 0.03, 0.085, 0.02, 0.075]
+    });
+    brassKey.name = 'Brass_House_Key';
+    brassKey.position.set(0.32, 0.02, -0.14);
+    brassKey.rotation.set(0.08, -0.35, 0.24);
+    productRoot.add(brassKey);
+
+    // Key 2: Brushed Nickel Modern Hex-Bow House Key (hanging further right)
+    const silverKey = createHouseKey({
+      material: nickelKeyMat,
+      bowStyle: 'hex',
+      bladeLength: 1.48,
+      bladeWidth: 0.30,
+      thickness: 0.064,
+      teethPattern: [0.02, 0.085, 0.03, 0.09, 0.015, 0.07, 0.04]
+    });
+    silverKey.name = 'Silver_House_Key';
+    silverKey.position.set(0.62, 0.12, -0.26);
+    silverKey.rotation.set(0.12, -0.58, 0.44);
+    productRoot.add(silverKey);
+
+    // Key 3: Compact Silver Mailbox / Padlock Key (tucked naturally between)
+    const smallKey = createHouseKey({
+      material: chromeSteelMat,
+      bowStyle: 'oval',
+      bladeLength: 1.05,
+      bladeWidth: 0.24,
+      thickness: 0.055,
+      teethPattern: [0.05, 0.015, 0.065, 0.02, 0.055]
+    });
+    smallKey.name = 'Mailbox_Key';
+    smallKey.position.set(0.10, 0.08, -0.28);
+    smallKey.rotation.set(0.14, -0.18, 0.11);
+    productRoot.add(smallKey);
+
+    // =========================================================================
+    // 5. CAMERA PRESETS, SMOOTH TRANSITIONS & PPT EXPORT UTILITIES
+    // =========================================================================
+    let targetCamPos = new THREE.Vector3(2.8, 1.4, 6.2);
+    let targetLookAt = new THREE.Vector3(0, -0.35, 0);
+    let isTransitioningCam = false;
+
+    const cameraPresets = {
+      hero: { pos: new THREE.Vector3(2.8, 1.4, 6.2), target: new THREE.Vector3(0, -0.35, 0) },
+      front: { pos: new THREE.Vector3(-0.35, -0.95, 4.1), target: new THREE.Vector3(-0.22, -1.05, 0.14) },
+      dome: { pos: new THREE.Vector3(3.6, -0.8, 1.1), target: new THREE.Vector3(-0.22, -1.05, 0.14) },
+      back: { pos: new THREE.Vector3(0.4, -0.85, -4.6), target: new THREE.Vector3(0, -0.65, 0) }
+    };
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-cam');
+        const preset = cameraPresets[key];
+        if (!preset) return;
+
+        // Pause auto-rotate when inspecting a specific angle
+        setAutoRotate(false);
+        targetCamPos.copy(preset.pos);
+        targetLookAt.copy(preset.target);
+        isTransitioningCam = true;
+
+        // Update active button styling
+        document.querySelectorAll('.cam-btn').forEach((b) => {
+          b.className = 'cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer';
+        });
+        btn.className = 'cam-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-teal-500 text-slate-950 cursor-pointer';
+      });
+    });
+
+    // Stop camera lerp if user manually grabs the scene
+    controls.addEventListener('start', () => {
+      isTransitioningCam = false;
+    });
+
+    // Background Toggle (Dark Studio vs Clean White for PPT)
+    let currentBgMode = 'dark';
+    document.querySelectorAll('.bg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentBgMode = btn.getAttribute('data-bg');
+        if (currentBgMode === 'white') {
+          scene.background = new THREE.Color(0xf8fafc);
+          document.body.style.backgroundColor = '#f8fafc';
+        } else {
+          scene.background = new THREE.Color(0x080d1a);
+          document.body.style.backgroundColor = '#080d1a';
+        }
+
+        document.querySelectorAll('.bg-btn').forEach((b) => {
+          b.className = 'bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer';
+        });
+        btn.className = 'bg-btn btn-pill px-3 py-2 rounded-xl text-xs font-semibold bg-white/15 text-white cursor-pointer';
+      });
+    });
+
+    // Auto-Rotate Toggle
+    const btnAutoRotate = document.getElementById('btn-autorotate');
+    const spinIcon = document.getElementById('spin-icon');
+    function setAutoRotate(enabled) {
+      controls.autoRotate = enabled;
+      btnAutoRotate.querySelector('span').textContent = enabled ? 'Auto-Spin: ON' : 'Auto-Spin: OFF';
+      if (enabled) {
+        spinIcon.classList.add('animate-spin');
+        btnAutoRotate.classList.add('text-teal-300');
+        btnAutoRotate.classList.remove('text-slate-400');
+      } else {
+        spinIcon.classList.remove('animate-spin');
+        btnAutoRotate.classList.remove('text-teal-300');
+        btnAutoRotate.classList.add('text-slate-400');
+      }
+    }
+
+    btnAutoRotate.addEventListener('click', () => {
+      setAutoRotate(!controls.autoRotate);
+    });
+
+    // Toast Notification Helper
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 3800);
+    }
+
+    // Export 1: High-Res Transparent PNG Snapshot for PowerPoint Slides
+    document.getElementById('btn-export-png').addEventListener('click', () => {
+      const prevBg = scene.background;
+      scene.background = null; // Clear background for alpha transparency
+      renderer.setClearColor(0x000000, 0);
+      renderer.render(scene, camera);
+
+      const dataURL = renderer.domElement.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = 'TagGuard_3D_Render.png';
+      link.href = dataURL;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Restore background
+      scene.background = prevBg;
+      renderer.render(scene, camera);
+      showToast('Saved transparent PNG! Drag & drop straight into PowerPoint.');
+    });
+
+    // Export 2: Real .GLB 3D Model File for PowerPoint (Insert > 3D Models > This Device)
+    document.getElementById('btn-export-glb').addEventListener('click', () => {
+      try {
+        const exporter = new THREE.GLTFExporter();
+        exporter.parse(
+          productRoot,
+          function (result) {
+            const blob = new Blob([result], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'TagGuard_Keychain.glb';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded TagGuard_Keychain.glb! Use Insert → 3D Models in PPT.');
+          },
+          { binary: true }
+        );
+      } catch (err) {
+        console.error('GLB Export Error:', err);
+        showToast('Could not export .GLB — try Transparent PNG instead.');
+      }
+    });
+
+    // =========================================================================
+    // 6. RESIZE HANDLER & ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Gentle floating levitation + subtle realistic key sway
+      productRoot.position.y = Math.sin(elapsed * 1.4) * 0.04;
+      brassKey.rotation.z = 0.24 + Math.sin(elapsed * 1.8) * 0.018;
+      silverKey.rotation.z = 0.44 + Math.cos(elapsed * 1.6) * 0.022;
+      smallKey.rotation.z = 0.11 + Math.sin(elapsed * 2.1 + 1) * 0.015;
+
+      // Smooth camera preset transitions
+      if (isTransitioningCam) {
+        camera.position.lerp(targetCamPos, 0.08);
+        controls.target.lerp(targetLookAt, 0.08);
+        if (
+          camera.position.distanceTo(targetCamPos) < 0.02 &&
+          controls.target.distanceTo(targetLookAt) < 0.02
+        ) {
+          isTransitioningCam = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
